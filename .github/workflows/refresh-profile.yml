@@ -1,0 +1,29 @@
+name: Refresh profile after solution push
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '.github/workflows/**'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: notify-profile
+  cancel-in-progress: true
+jobs:
+  notify:
+    if: github.repository == 'Seonggyun01/sw_expert_academy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Allow GitHub to index the new commit
+        if: github.event_name == 'push'
+        run: sleep 45
+      - name: Request profile refresh
+        env:
+          GH_TOKEN: ${{ secrets.PROFILE_ACTIONS_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Add PROFILE_ACTIONS_TOKEN to the repository Actions secrets."
+            exit 1
+          fi
+          gh api --method POST repos/Seonggyun01/Seonggyun01/actions/workflows/main.yml/dispatches -f ref=main
